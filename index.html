@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Durov Token Official Bot</title>
+  <style>
+    :root {
+      --primary-color: #2ed914;
+      --secondary-color: #1a1a1a;
+      --text-color: #ffffff;
+      --accent-color: #ff7b00;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #121212;
+      color: var(--text-color);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding-bottom: 70px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 360px;
+      background: var(--secondary-color);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      position: relative;
+      margin-bottom: 70px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #00a651 0%, #00753a 100%);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .header h2 {
+      margin: 5px 0 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .content {
+      padding: 20px;
+    }
+
+    .developer-card {
+      background: rgba(0, 166, 81, 0.1);
+      border: 1px solid var(--primary-color);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+    }
+
+    .developer-icon {
+      width: 40px;
+      height: 40px;
+      background-color: var(--primary-color);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-weight: bold;
+      font-size: 18px;
+      overflow: hidden;
+    }
+
+    .developer-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .developer-info {
+      flex: 1;
+    }
+
+    .developer-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .developer-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    /* Upload Button Styles */
+    .upload-button-container {
+      text-align: center;
+      margin-top: 30px;
+    }
+    
+    .upload-button {
+      background: linear-gradient(135deg, #00a651 0%, #00753a 100%);
+      padding: 16px 32px;
+      border-radius: 50px;
+      border: none;
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 5px 15px rgba(0, 166, 81, 0.4);
+    }
+    
+    .upload-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 166, 81, 0.6);
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      width: 90%;
+      max-width: 400px;
+      background: var(--secondary-color);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+    
+    .modal-header {
+      background: linear-gradient(135deg, #00a651 0%, #00753a 100%);
+      padding: 15px 20px;
+      text-align: center;
+      position: relative;
+    }
+    
+    .modal-header h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+
+    /* Enhanced styles for upload section */
+    .upload-section {
+      margin-top: 0;
+      background: rgba(30, 30, 30, 0.8);
+      border-radius: 12px;
+      padding: 15px;
+      border: 1px solid #2ed914;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+    
+    .upload-section h3 {
+      margin-top: 0;
+      text-align: center;
+      color: var(--primary-color);
+      font-size: 18px;
+      margin-bottom: 20px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    
+    .upload-section h3:before,
+    .upload-section h3:after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+      margin: 0 10px;
+    }
+    
+    .upload-section .input-group {
+      margin-bottom: 15px;
+    }
+    
+    .upload-section label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+    }
+    
+    .upload-section label span {
+      color: var(--accent-color);
+      margin-left: 4px;
+    }
+    
+    .upload-section select, 
+    .upload-section input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #1a1a1a;
+      color: white;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    
+    .upload-section select:focus, 
+    .upload-section input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(46, 217, 20, 0.2);
+    }
+    
+    .upload-section .file-input-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .upload-section .file-input-container button {
+      flex: 1;
+    }
+    
+    #upload-status {
+      margin-top: 15px;
+      min-height: 20px;
+      text-align: center;
+      font-size: 14px;
+      padding: 8px;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+    
+    .success {
+      background: rgba(46, 217, 20, 0.15);
+      color: var(--primary-color);
+    }
+    
+    .error {
+      background: rgba(255, 50, 50, 0.15);
+      color: #ff3232;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    /* New info message */
+    .info-message {
+      text-align: center;
+      padding: 15px;
+      background: rgba(0, 166, 81, 0.1);
+      border-radius: 12px;
+      border: 1px solid var(--primary-color);
+      margin-top: 20px;
+    }
+    
+    .info-message h3 {
+      margin-top: 0;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+    }
+    
+    .info-message h3:before,
+    .info-message h3:after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+      margin: 0 10px;
+    }
+    
+    .info-message p {
+      margin: 10px 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .info-message ul {
+      text-align: left;
+      padding-left: 20px;
+      margin: 15px 0;
+    }
+    
+    .info-message li {
+      margin-bottom: 8px;
+      position: relative;
+      padding-left: 25px;
+    }
+    
+    .info-message li:before {
+      content: "✓";
+      color: var(--primary-color);
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+    
+    /* Fixed Footer styles */
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      padding: 15px 0;
+      background: rgba(26, 26, 26, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 1000;
+      max-width: 360px;
+      margin: 0 auto;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .footer-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      font-size: 12px;
+      transition: all 0.3s ease;
+      flex: 1;
+    }
+    
+    .footer-button:hover {
+      color: var(--primary-color);
+      transform: translateY(-3px);
+    }
+    
+    .footer-icon {
+      font-size: 20px;
+      margin-bottom: 5px;
+      background: rgba(0, 166, 81, 0.2);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .action-button {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      background: var(--primary-color);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .action-button:hover {
+      background: #1ef50b;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 166, 81, 0.4);
+    }
+    
+    /* Animation for upload button */
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    /* New Pis field styling */
+    .pis-field {
+      background: rgba(255, 123, 0, 0.1);
+      border: 1px solid var(--accent-color);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 15px;
+    }
+    
+    .pis-field label {
+      color: var(--accent-color) !important;
+    }
+    
+    .pis-field input {
+      background: rgba(255, 123, 0, 0.05) !important;
+      border-color: rgba(255, 123, 0, 0.3) !important;
+    }
+  </style>
+  
+  <script src='//whephiwums.com/sdk.js' data-zone='9252377' data-sdk='show_9252377'></script>  
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Durov Token Official</h1>
+      <h2>Upload & Withdraw System</h2>
+    </div>
+
+    <div class="content">
+      <div class="developer-card">
+        <div class="developer-icon" id="profile-pic">
+          <div class="default-avatar">DT</div>
+        </div>
+        <div class="developer-info">
+          <div class="developer-title">Durov Empire</div>
+          <div class="developer-name" id="username">@Durov_Empire_Bot</div>
+        </div>
+      </div>
+
+      <!-- Upload Button -->
+      <div class="upload-button-container">
+        <button class="upload-button" onclick="openModal()">
+          ⬆️ Upload Excel File
+        </button>
+      </div>
+      
+      <!-- Information section -->
+      <div class="info-message">
+        <h3>How to Earn</h3>
+        <p>Upload valid Excel files to earn rewards. Each approved file will add to your balance.</p>
+        
+        <ul>
+          <li>Provide correct payment details</li>
+          <li>Include your Pis number for identification</li>
+          <li>Upload .xlsx format files only</li>
+          <li>Rewards processed within 24 hours</li>
+          <li>Minimum withdrawal: $5</li>
+        </ul>
+        
+        <p>For any issues, contact our support team.</p>
+      </div>
+    </div>
+
+    <!-- Fixed Footer -->
+    <div class="footer">
+      <a href="#" class="footer-button">
+        <span class="footer-icon">🏠</span>
+        <span>Home</span>
+      </a>
+      <a href="#" class="footer-button" onclick="shareApp(); return false;">
+        <span class="footer-icon">📤</span>
+        <span>Share</span>
+      </a>
+      <a href="https://t.me/Mir_Panel" class="footer-button" target="_blank">
+        <span class="footer-icon">👨‍💻</span>
+        <span>Developer</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Modal for Upload Section -->
+  <div class="modal" id="upload-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Upload & Withdraw</h3>
+        <button class="close-modal" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Enhanced File Upload Section with Pis Field -->
+        <div class="upload-section">
+          <div class="input-group">
+            <label for="payment-method">Payment Method<span>*</span></label>
+            <select id="payment-method" onchange="updateWalletPlaceholder()">
+              <option value="">Select a payment method</option>
+              <option value="bkash">Bkash</option>
+              <option value="nagad">Nagad</option>
+              <option value="rocket">Rocket</option>
+              <option value="upay">Upay</option>
+            </select>
+          </div>
+          
+          <div class="input-group">
+            <label for="wallet-number">Wallet Number<span>*</span></label>
+            <input type="text" id="wallet-number" placeholder="Select payment method first">
+          </div>
+          
+          <!-- New Pis Number Field -->
+          <div class="input-group pis-field">
+            <label for="pis-number">Pis Number<span>*</span></label>
+            <input type="text" id="pis-number" placeholder="Enter your Pis number">
+          </div>
+          
+          <div class="input-group">
+            <label for="xlsx-upload">Select Excel File<span>*</span></label>
+            <div class="file-input-container">
+              <button class="action-button" onclick="document.getElementById('xlsx-upload').click()">
+                📁 Select File
+              </button>
+              <button class="action-button pulse" id="upload-button" onclick="uploadFile()" disabled>
+                ⬆️ Upload
+              </button>
+            </div>
+          </div>
+          
+          <div id="upload-status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="xlsx-upload" accept=".xlsx" style="display: none;">
+
+  <script>
+    // Initialize elements
+    const uploadButton = document.getElementById('upload-button');
+    const xlsxUpload = document.getElementById('xlsx-upload');
+    const uploadStatus = document.getElementById('upload-status');
+    const paymentMethod = document.getElementById('payment-method');
+    const walletNumber = document.getElementById('wallet-number');
+    const pisNumber = document.getElementById('pis-number');
+    const modal = document.getElementById('upload-modal');
+
+    // Modal functions
+    function openModal() {
+      modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    window.addEventListener('click', function(event) {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    // Load Telegram user info
+    function loadTelegramUser() {
+      if (window.Telegram && Telegram.WebApp) {
+        const tg = Telegram.WebApp;
+        const user = tg.initDataUnsafe.user;
+        if (user) {
+          document.getElementById('username').textContent = '@' + (user.username || user.first_name || 'User');
+          const profilePic = document.getElementById('profile-pic');
+          if (user.photo_url) {
+            profilePic.innerHTML = `<img src="${user.photo_url}" alt="Profile">`;
+          }
+        }
+      }
+    }
+
+    // Update wallet placeholder based on selected payment method
+    function updateWalletPlaceholder() {
+      const method = paymentMethod.value;
+      switch(method) {
+        case 'bkash':
+          walletNumber.placeholder = "Enter Bkash Number (01XXXXXXXXX)";
+          break;
+        case 'nagad':
+          walletNumber.placeholder = "Enter Nagad Number (01XXXXXXXXX)";
+          break;
+        case 'rocket':
+          walletNumber.placeholder = "Enter Rocket Number (01XXXXXXXXX)";
+          break;
+        case 'upay':
+          walletNumber.placeholder = "Enter Upay Number (01XXXXXXXXX)";
+          break;
+        default:
+          walletNumber.placeholder = "Select payment method first";
+      }
+      
+      // Enable/disable upload button based on selections
+      checkUploadButton();
+    }
+    
+    // Check if upload button should be enabled
+    function checkUploadButton() {
+      if (paymentMethod.value && 
+          walletNumber.value && 
+          pisNumber.value &&
+          xlsxUpload.files.length > 0) {
+        uploadButton.disabled = false;
+      } else {
+        uploadButton.disabled = true;
+      }
+    }
+
+    // File upload functions
+    xlsxUpload.addEventListener('change', function() {
+      if (this.files && this.files[0]) {
+        uploadStatus.textContent = "File selected: " + this.files[0].name;
+        uploadStatus.className = "success";
+        checkUploadButton();
+      } else {
+        uploadStatus.textContent = "";
+        uploadButton.disabled = true;
+      }
+    });
+    
+    // Add event listeners for input changes
+    walletNumber.addEventListener('input', checkUploadButton);
+    paymentMethod.addEventListener('change', checkUploadButton);
+    pisNumber.addEventListener('input', checkUploadButton);
+
+    // Main file upload function
+    function uploadFile() {
+      const file = xlsxUpload.files[0];
+      if (!file) return;
+      
+      const method = paymentMethod.value;
+      const wallet = walletNumber.value;
+      const pis = pisNumber.value;
+      
+      // Validate inputs
+      if (!method) {
+        uploadStatus.textContent = "Please select a payment method";
+        uploadStatus.className = "error";
+        return;
+      }
+      
+      if (!wallet) {
+        uploadStatus.textContent = "Please enter your wallet number";
+        uploadStatus.className = "error";
+        return;
+      }
+      
+      if (!pis) {
+        uploadStatus.textContent = "Please enter your Pis number";
+        uploadStatus.className = "error";
+        return;
+      }
+
+      uploadStatus.textContent = "Uploading...";
+      uploadStatus.className = "";
+      uploadButton.disabled = true;
+
+      // Get Telegram user info
+      let userId = 'N/A';
+      let username = document.getElementById("username").textContent;
+      
+      if (window.Telegram && Telegram.WebApp) {
+        const tg = Telegram.WebApp;
+        const user = tg.initDataUnsafe.user;
+        if (user) {
+          userId = user.id;
+          username = '@' + (user.username || user.first_name || 'User');
+        }
+      }
+
+      // Create form data
+      const formData = new FormData();
+      formData.append('xlsx_file', file);
+      formData.append('user_id', userId);
+      formData.append('username', username);
+      formData.append('payment_method', method);
+      formData.append('wallet_number', wallet);
+      formData.append('pis_number', pis);
+
+      // Replace with your WordPress API endpoint
+      fetch('https://rajuu.unaux.com/wp-json/durov-token/v1/upload', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          uploadStatus.textContent = "Upload successful!";
+          uploadStatus.className = "success";
+          
+          // Reset form
+          paymentMethod.value = "";
+          walletNumber.value = "";
+          pisNumber.value = "";
+          xlsxUpload.value = "";
+          
+          // Show success notification
+          setTimeout(() => {
+            uploadStatus.innerHTML = "<strong>✅ Success!</strong> File uploaded successfully.<br>Your withdrawal request is being processed.";
+          }, 1000);
+          
+          // Close modal after 3 seconds
+          setTimeout(() => {
+            closeModal();
+          }, 3000);
+        } else {
+          uploadStatus.textContent = "Upload failed: " + (data.message || "Unknown error");
+          uploadStatus.className = "error";
+        }
+      })
+      .catch(error => {
+        uploadStatus.textContent = "Error: " + error.message;
+        uploadStatus.className = "error";
+      })
+      .finally(() => {
+        setTimeout(() => {
+          uploadStatus.textContent = "";
+          uploadButton.disabled = true;
+        }, 5000);
+      });
+    }
+
+    function shareApp() {
+      window.location.href = "https://t.me/Durov_Empire_Bot?start=r02431776424";
+      setTimeout(function () {
+        window.location.href = window.location.href.split('?')[0];
+      }, 15000);
+      return false;
+    }
+
+    // Initialize
+    loadTelegramUser();
+  </script>
+</body>
+</html>
